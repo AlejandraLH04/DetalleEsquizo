@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un pequeño presente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Assistant', sans-serif;
+            background: linear-gradient(to bottom, #020111 0%, #050a30 50%, #192e5b 100%);
+        }
+
+        #background-elements {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        #tulip-garden {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        /* --- Estrellas, Pétalos y Corazones --- */
+        .star { position: absolute; background-color: white; border-radius: 50%; opacity: 0.8; animation: twinkle linear infinite; }
+        .shooting-star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px 2px white; opacity: 0; animation: shoot linear infinite; }
+        .falling-petal { position: absolute; background-color: #ffb7c5; border-radius: 50% 0 50% 50%; opacity: 0.4; animation: fall linear infinite; z-index: 2; }
+        .heart-pop { position: absolute; color: #ff4d6d; font-size: 20px; pointer-events: none; z-index: 100; animation: heartUp 1.5s ease-out forwards; }
+
+        /* --- BOTÓN CONSTELACIÓN (Tipografía Pixelada) --- */
+        #start-btn {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            transition: all 0.5s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            /* Estilo Minecraft */
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem; 
+            line-height: 1.5;
+        }
+
+        #start-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        /* --- TEXTO DE INTRODUCCIÓN (Tipografía Pixelada) --- */
+        #intro-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            width: 85%;
+            z-index: 999;
+            opacity: 0;
+            display: none;
+            transition: opacity 1.5s ease;
+            /* Estilo Minecraft */
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            line-height: 2;
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+        }
+
+        /* --- DISEÑO TULIPANES/AMAPOLAS (Sin cambios) --- */
+        .tulip-container {
+            position: absolute;
+            width: 60px; height: 160px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.1));
+        }
+        .tulip-container:hover { transform: scale(1.15) translateY(-10px); filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.4)); z-index: 100; }
+        .tulip-head { position: absolute; width: 38px; height: 45px; top: 0; left: 11px; z-index: 5; }
+        .tulip-petal { position: absolute; width: 100%; height: 100%; border-radius: 50% 50% 15% 15%; box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2); }
+        .petal-back { transform: scale(0.9); filter: brightness(0.7); }
+        .petal-left { width: 85%; left: -10px; transform: rotate(-20deg); border-radius: 50% 50% 20% 50%; }
+        .petal-right { width: 85%; left: 15px; transform: rotate(20deg); border-radius: 50% 50% 50% 20%; }
+        .petal-front { width: 90%; left: 5%; top: 2px; z-index: 10; filter: brightness(1.1); }
+
+        .tulip-pink .tulip-petal { background: linear-gradient(#ff85a2, #ff4d6d); }
+        .tulip-yellow .tulip-petal { background: linear-gradient(#ffd166, #ffb703); }
+        .tulip-pastel-green .tulip-petal { background: linear-gradient(#b7e4c7, #74c69d); }
+        .tulip-purple .tulip-petal { background: linear-gradient(#9d4edd, #5a189a); }
+        .poppy-red .tulip-petal { background: linear-gradient(#e63946, #9b2226); border-radius: 40% 40% 30% 30%; }
+
+        .tulip-stem { position: absolute; top: 40px; left: 28px; width: 3px; height: 100px; background: linear-gradient(to bottom, #2d6a4f, #1b4332); border-radius: 3px; }
+        .tulip-leaf { position: absolute; top: 70px; left: 30px; width: 20px; height: 45px; background: #40916c; border-radius: 0 100% 0 100%; transform: rotate(25deg); transform-origin: bottom left; }
+
+        .message-box {
+            position: absolute; bottom: 115%; left: 50%; transform: translateX(-50%) translateY(10px);
+            background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(5px);
+            padding: 12px 18px; border-radius: 12px; width: 180px; text-align: center;
+            opacity: 0; visibility: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #192e5b; font-size: 0.88rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.5); pointer-events: none;
+        }
+        .tulip-container:hover .message-box { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(3deg); } }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        @keyframes shoot { 0% { transform: translate(0,0) rotate(-45deg) scale(0); opacity: 0; } 5% { opacity: 1; transform: scale(1); } 15% { transform: translate(-500px, 500px) rotate(-45deg); opacity: 0; } 100% { opacity: 0; } }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.5; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        @keyframes heartUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100px) scale(1.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="background-elements"></div>
+    
+    <button id="start-btn" onclick="startExperience()">Un pequeño presente</button>
+    <div id="intro-text">Como los viejos tiempos,<br>te lo regalo de corazón,<br>nunca olvides que te quiero.</div>
+
+    <div id="tulip-garden"></div>
+
+    <script>
+        const garden = document.getElementById('tulip-garden');
+        const bg = document.getElementById('background-elements');
+        const startBtn = document.getElementById('start-btn');
+        const introText = document.getElementById('intro-text');
+
+        const tulipMessages = [
+            { text: "Mi señora... ¿nos casamos?", color: "tulip-pink" },
+            { text: "Simpre apoyare tus locuras mon amour.", color: "tulip-purple" },
+            { text: "Eres mi Tamagotchi, te cuido pendeja.", color: "tulip-yellow" },
+            { text: "Ma belle, gracias por no rendirte conmigo.", color: "tulip-pastel-green" },
+            { text: "Te revivo en Fortnite mil veces si es necesario.", color: "poppy-red" },
+            { text: "Tu es tout pour moi.", color: "tulip-purple" },
+            { text: "Mi esquizo favorita, ya tomó sus pastillas?", color: "tulip-yellow" },
+            { text: "Eres la única a la que no puedo tratar mal.", color: "poppy-red" },
+            { text: "Je t'aime, aunque seas bien manca en el Valo.", color: "tulip-pink" },
+            { text: "En Heartopia o donde sea, pero siempre contigo.", color: "tulip-purple" },
+            { text: "Para mí eres como el diamante: difícil de encontrar y lo mas valioso que puedo tener.", color: "poppy-red" },
+            { text: "Avec ou sans corde ? C'est toi qui décides, ma belle.", color: "poppy-red" }
+        ];
+
+        function startExperience() {
+            startBtn.style.opacity = '0';
+            setTimeout(() => {
+                startBtn.style.display = 'none';
+                introText.style.display = 'block';
+                setTimeout(() => introText.style.opacity = '1', 100);
+                
+                setTimeout(() => {
+                    introText.style.opacity = '0';
+                    setTimeout(() => {
+                        introText.style.display = 'none';
+                        createGarden();
+                        garden.style.opacity = '1';
+                    }, 1500);
+                }, 4000);
+            }, 500);
+        }
+
+        function createGarden() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const cols = 4;
+            const rows = 3;
+            const cellWidth = width / cols;
+            const cellHeight = height / rows;
+
+            tulipMessages.forEach((m, i) => {
+                const tulip = document.createElement('div');
+                tulip.className = `tulip-container ${m.color}`;
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                
+                const margin = 80; 
+                const randomOffsetX = (Math.random() - 0.5) * (cellWidth * 0.5);
+                const randomOffsetY = (Math.random() - 0.5) * (cellHeight * 0.4);
+
+                let x = (col * cellWidth) + (cellWidth / 2) + randomOffsetX - 30;
+                let y = (row * cellHeight) + (cellHeight / 2) + randomOffsetY - 80;
+
+                if (y < 150) y = 150; 
+                if (y > height - 180) y = height - 180;
+                if (x < margin) x = margin;
+                if (x > width - margin - 60) x = width - margin - 60;
+
+                tulip.style.left = `${x}px`;
+                tulip.style.top = `${y}px`;
+                tulip.style.animationDelay = (Math.random() * 5) + 's';
+
+                tulip.innerHTML = `
+                    <div class="message-box">${m.text}</div>
+                    <div class="tulip-head">
+                        <div class="tulip-petal petal-back"></div>
+                        <div class="tulip-petal petal-left"></div>
+                        <div class="tulip-petal petal-right"></div>
+                        <div class="tulip-petal petal-front"></div>
+                    </div>
+                    <div class="tulip-stem"></div>
+                    <div class="tulip-leaf"></div>
+                `;
+
+                tulip.onclick = (e) => {
+                    for(let i=0; i<5; i++) {
+                        const h = document.createElement('div');
+                        h.className = 'heart-pop';
+                        h.innerHTML = '❤';
+                        h.style.left = e.clientX + 'px';
+                        h.style.top = e.clientY + 'px';
+                        document.body.appendChild(h);
+                        setTimeout(() => h.remove(), 1500);
+                    }
+                };
+                garden.appendChild(tulip);
+            });
+        }
+
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size; star.style.height = size;
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            bg.appendChild(star);
+        }
+
+        setInterval(() => {
+            const p = document.createElement('div');
+            p.className = 'falling-petal';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            bg.appendChild(p);
+            setTimeout(() => p.remove(), 10000);
+        }, 500);
+
+        setInterval(() => {
+            const s = document.createElement('div');
+            s.className = 'shooting-star';
+            s.style.top = Math.random() * 40 + 'vh';
+            s.style.left = Math.random() * 90 + 'vw';
+            bg.appendChild(s);
+            setTimeout(() => s.remove(), 3000);
+        }, 6000);
+    </script>
+</body>
+</html>
